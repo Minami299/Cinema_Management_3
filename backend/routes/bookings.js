@@ -1,14 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const BookingController = require('../controllers/BookingController');
-const { protect, authorize } = require('../middlewares/auth');
+const { protect } = require('../middlewares/auth');
 
+router.get('/showtimes', BookingController.getShowtimes);
+router.get('/available-seats/:showtimeId', BookingController.getAvailableSeats);
+router.post('/validate-seats', BookingController.validateSeats);
+router.get('/food-menu', BookingController.getFoodMenu);
 router.post('/', protect, BookingController.createBooking);
-router.post('/validate-ticket', protect, authorize('STAFF', 'MANAGER', 'ADMIN'), BookingController.validateTicket);
-router.post('/:id/cancel', protect, BookingController.cancelBooking);
-router.get('/my', protect, BookingController.getMyBookings);
-router.get('/my-bookings', protect, BookingController.getMyBookings);
-router.get('/:id', protect, BookingController.getBookingById);
-router.get('/', protect, authorize('STAFF', 'MANAGER', 'ADMIN'), BookingController.getAllBookings);
 
 module.exports = router;

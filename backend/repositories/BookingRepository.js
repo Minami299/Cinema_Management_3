@@ -14,6 +14,14 @@ class BookingRepository {
         return await Booking.create(bookingData, { transaction });
     }
 
+    async saveBooking(bookingData, transaction) {
+        const data = {
+            ...bookingData,
+            status: bookingData.status || 'PENDING'
+        };
+        return await Booking.create(data, { transaction });
+    }
+
     async findById(id) {
         return await Booking.findByPk(id, {
             include: [

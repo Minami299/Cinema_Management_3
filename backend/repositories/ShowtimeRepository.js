@@ -60,6 +60,21 @@ class ShowtimeRepository {
 
         return await Showtime.findAll({ where: whereClause });
     }
+
+    async findByMovieId(movieId) {
+        const whereClause = { status: 'SCHEDULED' };
+        if (movieId) {
+            whereClause.movie_id = parseInt(movieId);
+        }
+        return await Showtime.findAll({
+            where: whereClause,
+            include: [
+                { model: Movie, attributes: ['title', 'duration', 'poster_url', 'age_rating'] },
+                { model: Room, attributes: ['room_name', 'capacity'] }
+            ],
+            order: [['start_time', 'ASC']]
+        });
+    }
 }
 
 module.exports = new ShowtimeRepository();

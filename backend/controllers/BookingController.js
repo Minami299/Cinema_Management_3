@@ -1,63 +1,57 @@
 const BookingService = require('../services/BookingService');
 
 class BookingController {
+    async getShowtimes(req, res, next) {
+        try {
+            const movieId = req.query.movieId || req.query.movie_id || req.params.movieId;
+            const showtimes = await BookingService.getShowtimes(movieId);
+            res.json(showtimes);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async getAvailableSeats(req, res, next) {
+        try {
+            const showtimeId = req.params.showtimeId || req.params.id || req.query.showtimeId;
+            const seats = await BookingService.getAvailableSeats(showtimeId);
+            res.json(seats);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async validateSeats(req, res, next) {
+        try {
+            const seatIds = req.body.seatIds || req.body.seat_ids;
+            const showtimeId = req.body.showtimeId || req.body.showtime_id;
+            const result = await BookingService.checkSeatAvailability(seatIds, showtimeId);
+            res.json(result);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async getFoodMenu(req, res, next) {
+        try {
+            const menu = await BookingService.getFoodMenu();
+            res.json(menu);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
     async createBooking(req, res, next) {
         try {
-            const booking = await BookingService.createBooking({
+            const result = await BookingService.processBooking({
                 ...req.body,
-                user_id: req.user.user_id
+                user_id: req.user ? (req.user.user_id || req.user.id) : null
             });
             res.status(201).json({
                 message: 'Booking information saved successfully.',
-                booking
-            });
-        } catch (error) {
-            res.status(400).json({ error: error.message });
-        }
-    }
-
-    async cancelBooking(req, res, next) {
-        try {
-            await BookingService.cancelBooking(req.params.id, req.user);
-            res.json({ message: 'Booking canceled successfully.' });
-        } catch (error) {
-            res.status(400).json({ error: error.message });
-        }
-    }
-
-    async getMyBookings(req, res, next) {
-        try {
-            const bookings = await BookingService.getMyBookings(req.user.user_id);
-            res.json(bookings);
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    async getBookingById(req, res, next) {
-        try {
-            const booking = await BookingService.getBookingById(req.params.id, req.user);
-            res.json(booking);
-        } catch (error) {
-            res.status(400).json({ error: error.message });
-        }
-    }
-
-    async getAllBookings(req, res, next) {
-        try {
-            const bookings = await BookingService.getAllBookings(req.query);
-            res.json(bookings);
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    async validateTicket(req, res, next) {
-        try {
-            const validated = await BookingService.validateTicket(req.body);
-            res.json({
-                message: 'Ticket validated successfully.',
-                ticket: validated
+                booking: result.booking,
+                paymentLink: result.paymentLink,
+                bookingSuccessDetails: result.bookingSuccessDetails
             });
         } catch (error) {
             res.status(400).json({ error: error.message });

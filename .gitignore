@@ -57,6 +57,7 @@ srs_part2.txt
 srs_*.txt
 verify.js
 verify_extended.js
+test_sequence_flow.js
 convert.ps1
 *.docx
 
