@@ -40,6 +40,9 @@ export default function AppRouter({
       return <ResetPassword {...pageProps} />;
     case 'history':
       return <BookingHistory {...pageProps} />;
+    case 'favorites':
+      const Favorites = require('../pages/Favorites').default;
+      return <Favorites {...pageProps} />;
     case 'staff-panel':
       return <StaffPanel {...pageProps} />;
     case 'manager-panel':
