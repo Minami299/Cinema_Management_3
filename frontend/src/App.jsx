@@ -766,6 +766,8 @@ function App() {
           userList={userList}
           handleUpdateUserRole={handleUpdateUserRole}
           handleUpdateUserStatus={handleUpdateUserStatus}
+          showAlert={showAlert}
+          showConfirm={showConfirm}
         />
       </main>
 
