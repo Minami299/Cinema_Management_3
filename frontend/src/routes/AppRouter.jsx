@@ -12,6 +12,7 @@ import ResetPassword from '../pages/ResetPassword';
 import BookingHistory from '../pages/BookingHistory';
 import StaffPanel from '../pages/StaffPanel';
 import ManagerPanel from '../pages/ManagerPanel';
+import Favorites from '../pages/Favorites';
 
 export default function AppRouter({
   currentPage,
@@ -41,7 +42,6 @@ export default function AppRouter({
     case 'history':
       return <BookingHistory {...pageProps} />;
     case 'favorites':
-      const Favorites = require('../pages/Favorites').default;
       return <Favorites {...pageProps} />;
     case 'staff-panel':
       return <StaffPanel {...pageProps} />;
