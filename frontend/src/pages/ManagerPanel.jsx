@@ -20,6 +20,7 @@ export default function ManagerPanel({
   setFoodForm,
   handleCreateFood,
   handleDeleteFood,
+  handleUpdateFoodPrice,
   foodItems,
   repStart,
   setRepStart,
@@ -352,8 +353,18 @@ export default function ManagerPanel({
                           }}>🗑 Delete</button>
                         </div>
                       </div>
-                      <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--color-primary)', whiteSpace: 'nowrap' }}>
-                        {parseFloat(f.price).toLocaleString()}đ
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.25rem' }}>
+                        <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--color-primary)', whiteSpace: 'nowrap' }}>
+                          {parseFloat(f.price).toLocaleString()}đ
+                        </div>
+                        <button onClick={() => {
+                          const newPrice = prompt(`Enter new price for ${f.name}:`, f.price);
+                          if (newPrice !== null && !isNaN(parseFloat(newPrice))) {
+                            handleUpdateFoodPrice(f.id, newPrice);
+                          }
+                        }} style={{
+                          background: 'none', border: 'none', color: 'var(--color-primary)', cursor: 'pointer', fontSize: '0.75rem', padding: 0, textDecoration: 'underline'
+                        }}>Edit Price</button>
                       </div>
                     </div>
                   ))}

@@ -483,6 +483,15 @@ function App() {
     }
   };
 
+  const handleUpdateFoodPrice = (id, newPrice) => {
+    api.food.updateItem(id, { price: parseFloat(newPrice) })
+      .then(() => {
+        alert('Price updated successfully');
+        loadFood();
+      })
+      .catch(err => alert(err.message));
+  };
+
   return (
     <div>
       {/* Top Navbar */}
@@ -700,6 +709,7 @@ function App() {
           setFoodForm={setFoodForm}
           handleCreateFood={handleCreateFood}
           handleDeleteFood={handleDeleteFood}
+          handleUpdateFoodPrice={handleUpdateFoodPrice}
           repStart={repStart}
           setRepStart={setRepStart}
           repEnd={repEnd}
