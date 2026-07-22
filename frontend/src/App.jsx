@@ -766,7 +766,6 @@ function App() {
           userList={userList}
           handleUpdateUserRole={handleUpdateUserRole}
           handleUpdateUserStatus={handleUpdateUserStatus}
-          navigateToMovieDetail={navigateToMovieDetail}
         />
       </main>
 
