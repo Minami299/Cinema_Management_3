@@ -89,8 +89,11 @@ function App() {
 
   const loadFavorites = () => {
     api.favorites.list()
-      .then(data => setFavorites(data))
-      .catch(err => console.error('Failed to load favorites', err));
+      .then(data => setFavorites(Array.isArray(data) ? data : []))
+      .catch(err => {
+        console.error('Failed to load favorites', err);
+        setFavorites([]);
+      });
   };
 
   const loadNotifications = () => {
@@ -525,7 +528,7 @@ function App() {
             {user && (
               <span onClick={() => setCurrentPage('favorites')} style={{ cursor: 'pointer', fontWeight: 500, color: currentPage === 'favorites' ? 'var(--color-primary)' : 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 Favorites
-                {favorites.length > 0 && (
+                {Array.isArray(favorites) && favorites.length > 0 && (
                   <span style={{
                     background: 'rgba(239,68,68,0.2)',
                     color: '#ef4444',
