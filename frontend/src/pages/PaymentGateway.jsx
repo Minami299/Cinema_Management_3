@@ -1,20 +1,23 @@
 import React, { useState } from 'react';
 import { formatVND } from '../utils/format';
 import { api } from '../services/api';
+import { useNavigate } from 'react-router-dom';
 
 export default function PaymentGateway({
   bookingDetails,
   executePayment,
-  setCurrentPage,
-  onCancel
+  onCancel,
+  showAlert,
+  showConfirm
 }) {
   const [loadingSepay, setLoadingSepay] = useState(false);
+  const navigate = useNavigate();
 
   if (!bookingDetails) {
     return (
       <div className="container" style={{ padding: '4rem 1rem', textAlign: 'center' }}>
         <h3>No booking selected for payment.</h3>
-        <button onClick={() => setCurrentPage('home')} className="btn btn-primary" style={{ marginTop: '1rem' }}>
+        <button onClick={() => navigate('/')} className="btn btn-primary" style={{ marginTop: '1rem' }}>
           Back to Home
         </button>
       </div>
@@ -46,12 +49,20 @@ export default function PaymentGateway({
         document.body.appendChild(form);
         form.submit();
       } else {
-        alert('Error generating SePay checkout form: ' + (data?.error || 'Unknown error'));
+        if (showAlert) {
+          showAlert('Error generating SePay checkout form: ' + (data?.error || 'Unknown error'), 'Checkout Error', 'error');
+        } else {
+          alert('Error generating SePay checkout form: ' + (data?.error || 'Unknown error'));
+        }
         setLoadingSepay(false);
       }
     } catch (err) {
       console.error('SePay Checkout Error:', err);
-      alert('Failed to connect to SePay Payment Gateway: ' + err.message);
+      if (showAlert) {
+        showAlert('Failed to connect to SePay Payment Gateway: ' + err.message, 'Connection Failed', 'error');
+      } else {
+        alert('Failed to connect to SePay Payment Gateway: ' + err.message);
+      }
       setLoadingSepay(false);
     }
   };
@@ -105,7 +116,7 @@ export default function PaymentGateway({
               border: 'none', 
               color: '#ffffff', 
               display: 'flex', 
-              justify: 'space-between', 
+              justifyContent: 'space-between', 
               alignItems: 'center', 
               padding: '1.1rem 1.5rem', 
               borderRadius: '12px',
@@ -134,9 +145,9 @@ export default function PaymentGateway({
                   // Release seat hold by canceling first
                   await onCancel(bookingDetails.booking_id);
                   // Redirect back to seat selection page
-                  setCurrentPage('seat-selection');
+                  navigate('/seat-selection');
                 } catch (err) {
-                  setCurrentPage('seat-selection');
+                  navigate('/seat-selection');
                 }
               }} 
               className="btn btn-secondary" 
@@ -146,7 +157,15 @@ export default function PaymentGateway({
               Return to Booking
             </button>
             <button 
-              onClick={() => onCancel(bookingDetails.booking_id)} 
+              onClick={() => {
+                if (showConfirm) {
+                  showConfirm('Are you sure you want to cancel this order and release your seats?', () => {
+                    onCancel(bookingDetails.booking_id);
+                  }, 'Cancel Booking');
+                } else {
+                  onCancel(bookingDetails.booking_id);
+                }
+              }} 
               className="btn btn-danger" 
               style={{ flex: 1, padding: '0.85rem', borderRadius: '10px', fontWeight: 600 }}
               title="Release selected seats immediately and cancel order"
