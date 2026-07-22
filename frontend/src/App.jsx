@@ -500,8 +500,23 @@ function App() {
           <h1 onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer', fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '2px' }}>
             ✨ GOLDEN SCREEN
           </h1>
-          <div style={{ display: 'flex', gap: '1.25rem' }}>
-            <span onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer', fontWeight: 500, color: currentPage === 'home' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>Movies</span>
+          <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
+            <span onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer', fontWeight: 500, color: currentPage === 'home' ? 'var(--color-primary)' : 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              Movies 
+              {user && favorites.length > 0 && (
+                <span style={{
+                  background: 'rgba(239,68,68,0.2)',
+                  color: '#ef4444',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  padding: '0.1rem 0.4rem',
+                  borderRadius: '9999px',
+                  border: '1px solid rgba(239,68,68,0.3)'
+                }}>
+                  ❤️ {favorites.length}
+                </span>
+              )}
+            </span>
             {user && user.role === 'CUSTOMER' && (
               <span onClick={() => {
                 setCurrentPage('history');
@@ -722,6 +737,54 @@ function App() {
           handleUpdateUserStatus={handleUpdateUserStatus}
         />
       </main>
+
+      {/* Footer Section */}
+      <footer className="glass" style={{
+        marginTop: 'auto',
+        borderTop: '1px solid var(--color-border)',
+        padding: '3rem 2rem 1.5rem 2rem',
+        background: 'rgba(0,0,0,0.2)',
+        fontSize: '0.875rem',
+        color: 'var(--color-text-muted)'
+      }}>
+        <div className="container" style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gap: '2.5rem',
+          marginBottom: '2rem'
+        }}>
+          <div>
+            <h3 style={{ color: 'var(--color-primary)', fontWeight: 800, letterSpacing: '1px', marginBottom: '1rem', fontSize: '1.2rem' }}>
+              ✨ GOLDEN SCREEN
+            </h3>
+            <p style={{ lineHeight: '1.6', marginBottom: '1rem' }}>
+              Experience cinema like never before. High-definition screens, state-of-the-art sound systems, and premium comfort await you at Golden Screen.
+            </p>
+          </div>
+          <div>
+            <h4 style={{ color: 'var(--color-text)', fontWeight: 700, marginBottom: '1rem' }}>Quick Links</h4>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <span onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer', hover: { color: 'var(--color-primary)' } }}>Now Showing</span>
+              <span onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer' }}>Coming Soon</span>
+              {user && <span onClick={() => setCurrentPage('history')} style={{ cursor: 'pointer' }}>My Bookings</span>}
+            </div>
+          </div>
+          <div>
+            <h4 style={{ color: 'var(--color-text)', fontWeight: 700, marginBottom: '1rem' }}>Contact Us</h4>
+            <p style={{ marginBottom: '0.5rem' }}>📍 54A Nguyen Chi Thanh, Dong Da, Hanoi</p>
+            <p style={{ marginBottom: '0.5rem' }}>📞 Hotline: 1900 1234</p>
+            <p>✉️ Support: support@goldenscreen.com</p>
+          </div>
+        </div>
+        <div style={{
+          borderTop: '1px solid var(--color-border)',
+          paddingTop: '1.5rem',
+          textAlign: 'center',
+          fontSize: '0.8rem'
+        }}>
+          &copy; {new Date().getFullYear()} Golden Screen Cinema. All rights reserved.
+        </div>
+      </footer>
     </div>
   );
 }
