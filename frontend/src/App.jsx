@@ -467,8 +467,20 @@ function App() {
       .then(() => {
         alert('Concession item created');
         loadFood();
+        setFoodForm({ name: '', type: 'FOOD', price: 50000, status: 'AVAILABLE', description: '' });
       })
       .catch(err => alert(err.message));
+  };
+
+  const handleDeleteFood = (id) => {
+    if (confirm('Are you sure you want to delete this concession item?')) {
+      api.food.deleteItem(id)
+        .then(res => {
+          alert(res.message || 'Concession item deleted');
+          loadFood();
+        })
+        .catch(err => alert(err.message));
+    }
   };
 
   return (
@@ -687,6 +699,7 @@ function App() {
           foodForm={foodForm}
           setFoodForm={setFoodForm}
           handleCreateFood={handleCreateFood}
+          handleDeleteFood={handleDeleteFood}
           repStart={repStart}
           setRepStart={setRepStart}
           repEnd={repEnd}

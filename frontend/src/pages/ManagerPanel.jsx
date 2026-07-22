@@ -19,6 +19,7 @@ export default function ManagerPanel({
   foodForm,
   setFoodForm,
   handleCreateFood,
+  handleDeleteFood,
   foodItems,
   repStart,
   setRepStart,
@@ -340,11 +341,16 @@ export default function ManagerPanel({
                     }}>
                       <div>
                         <div style={{ fontWeight: 600, marginBottom: '0.2rem' }}>{f.name}</div>
-                        <span style={{
-                          fontSize: '0.7rem', fontWeight: 700, padding: '0.15rem 0.5rem', borderRadius: '9999px',
-                          background: f.type === 'FOOD' ? 'rgba(245,158,11,0.15)' : f.type === 'DRINK' ? 'rgba(16,185,129,0.15)' : 'rgba(168,85,247,0.15)',
-                          color: f.type === 'FOOD' ? 'var(--color-primary)' : f.type === 'DRINK' ? 'var(--color-success)' : '#a855f7',
-                        }}>{f.type === 'FOOD' ? '🍔 Food' : f.type === 'DRINK' ? '🥤 Drink' : '🎁 Combo'}</span>
+                        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                          <span style={{
+                            fontSize: '0.7rem', fontWeight: 700, padding: '0.15rem 0.5rem', borderRadius: '9999px',
+                            background: f.type === 'FOOD' ? 'rgba(245,158,11,0.15)' : f.type === 'DRINK' ? 'rgba(16,185,129,0.15)' : 'rgba(168,85,247,0.15)',
+                            color: f.type === 'FOOD' ? 'var(--color-primary)' : f.type === 'DRINK' ? 'var(--color-success)' : '#a855f7',
+                          }}>{f.type === 'FOOD' ? '🍔 Food' : f.type === 'DRINK' ? '🥤 Drink' : '🎁 Combo'}</span>
+                          <button onClick={() => handleDeleteFood(f.id)} style={{
+                            background: 'none', border: 'none', color: 'var(--color-error)', cursor: 'pointer', fontSize: '0.75rem', padding: '0 0.25rem', fontWeight: 600
+                          }}>🗑 Delete</button>
+                        </div>
                       </div>
                       <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--color-primary)', whiteSpace: 'nowrap' }}>
                         {parseFloat(f.price).toLocaleString()}đ
