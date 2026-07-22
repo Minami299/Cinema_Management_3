@@ -796,9 +796,9 @@ function App() {
           <div>
             <h4 style={{ color: 'var(--color-text)', fontWeight: 700, marginBottom: '1rem' }}>Quick Links</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              <span onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer', hover: { color: 'var(--color-primary)' } }}>Now Showing</span>
-              <span onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer' }}>Coming Soon</span>
-              {user && <span onClick={() => setCurrentPage('history')} style={{ cursor: 'pointer' }}>My Bookings</span>}
+              <span onClick={() => navigate('/')} style={{ cursor: 'pointer', hover: { color: 'var(--color-primary)' } }}>Now Showing</span>
+              <span onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>Coming Soon</span>
+              {user && <span onClick={() => navigate('/history')} style={{ cursor: 'pointer' }}>My Bookings</span>}
             </div>
           </div>
           <div>
