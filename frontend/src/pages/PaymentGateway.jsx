@@ -126,55 +126,15 @@ export default function PaymentGateway({
             <span>{loadingSepay ? '⏳ Connecting...' : '➔'}</span>
           </button>
 
-          {/* MoMo Button */}
-          <button 
-            onClick={() => executePayment('MOMO')} 
-            className="btn" 
-            style={{ 
-              background: '#a50064', 
-              border: 'none', 
-              color: '#fff', 
-              display: 'flex', 
-              justify: 'space-between', 
-              alignItems: 'center',
-              padding: '1rem 1.5rem',
-              borderRadius: '12px',
-              fontWeight: 600 
-            }}
-          >
-            <span>💳 Pay with MoMo Wallet</span>
-            <span>➔</span>
-          </button>
-
-          {/* Stripe Button */}
-          <button 
-            onClick={() => executePayment('STRIPE')} 
-            className="btn" 
-            style={{ 
-              background: '#635bff', 
-              border: 'none', 
-              color: '#fff', 
-              display: 'flex', 
-              justify: 'space-between', 
-              alignItems: 'center',
-              padding: '1rem 1.5rem',
-              borderRadius: '12px',
-              fontWeight: 600 
-            }}
-          >
-            <span>💳 Pay with Stripe / Credit Card</span>
-            <span>➔</span>
-          </button>
-
           {/* Actions */}
           <div style={{ display: 'flex', gap: '1rem', marginTop: '1.25rem' }}>
             <button 
               onClick={() => setCurrentPage('home')} 
               className="btn btn-secondary" 
               style={{ flex: 1, padding: '0.85rem', borderRadius: '10px', fontWeight: 600 }}
-              title="Keep seat hold locked and pay later from booking history"
+              title="Return to home page. You can pay this booking later from your history."
             >
-              Pay Later (Keep Hold)
+              Return to Booking
             </button>
             <button 
               onClick={() => onCancel(bookingDetails.booking_id)} 
