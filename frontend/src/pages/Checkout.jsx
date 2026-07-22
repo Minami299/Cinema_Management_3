@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function Checkout({
   selectedMovie,
@@ -7,11 +8,12 @@ export default function Checkout({
   selectedFood,
   seats,
   foodItems,
-  setCurrentPage,
+
   checkoutNotes,
   setCheckoutNotes,
   executeBooking
 }) {
+  const navigate = useNavigate();
   const totalAmount = selectedSeats.reduce((acc, id) => {
     const seat = seats.find(s => s.id === id);
     let multiplier = 1.0;
@@ -77,7 +79,7 @@ export default function Checkout({
         </div>
 
         <div style={{ display: 'flex', gap: '1rem' }}>
-          <button onClick={() => setCurrentPage('seat-selection')} className="btn btn-secondary" style={{ flex: 1 }}>
+          <button onClick={() => navigate('/seat-selection')} className="btn btn-secondary" style={{ flex: 1 }}>
             Back to Seats
           </button>
           <button onClick={executeBooking} className="btn btn-primary" style={{ flex: 2 }}>

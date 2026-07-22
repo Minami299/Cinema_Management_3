@@ -1,10 +1,10 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Icons } from '../components/Icons';
 import { formatVND } from '../utils/format';
 
 export default function MovieDetail({
   selectedMovie,
-  setCurrentPage,
   showtimes,
   user,
   favorites,
@@ -17,13 +17,14 @@ export default function MovieDetail({
   reviewComment,
   setReviewComment
 }) {
+  const navigate = useNavigate();
   const isFav = favorites.some(f => f.id === selectedMovie.id);
 
   return (
     <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
       {/* Back button link */}
       <button
-        onClick={() => setCurrentPage('home')}
+        onClick={() => navigate('/')}
         className="btn btn-secondary"
         style={{ alignSelf: 'flex-start', marginBottom: '1.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
       >

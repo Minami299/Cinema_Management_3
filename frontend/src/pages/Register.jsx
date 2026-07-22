@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function Register({
   authFullName,
@@ -11,9 +12,9 @@ export default function Register({
   setAuthPassword,
   authError,
   executeRegister,
-  setCurrentPage,
   setAuthError
 }) {
+  const navigate = useNavigate();
   return (
     <div style={{ maxWidth: '450px', margin: '2rem auto 0 auto' }} className="glass">
       <div style={{ padding: '2.5rem' }}>
@@ -76,7 +77,7 @@ export default function Register({
           Already have an account?{' '}
           <span onClick={() => {
             setAuthError('');
-            setCurrentPage('login');
+            navigate('/login');
           }} style={{ color: 'var(--color-primary)', fontWeight: 600, cursor: 'pointer' }}>
             Login here
           </span>

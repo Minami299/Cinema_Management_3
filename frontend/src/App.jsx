@@ -673,7 +673,7 @@ function App() {
       <main className="container" style={{ padding: '2rem 0' }}>
         <AppRouter
           currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
+
           movies={movies}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}

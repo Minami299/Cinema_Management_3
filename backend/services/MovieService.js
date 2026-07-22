@@ -14,6 +14,11 @@ class MovieService {
             whereClause.status = {
                 [Op.in]: ['SHOWING', 'COMING_SOON']
             };
+        } else {
+            // Staff / Manager see everything except deleted/ended by default unless filtered
+            whereClause.status = {
+                [Op.in]: ['SHOWING', 'COMING_SOON', 'ENDED']
+            };
         }
 
         if (category) {
