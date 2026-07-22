@@ -2,10 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { api } from './services/api';
 import { Icons } from './components/Icons';
 import AppRouter from './routes/AppRouter';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 function App() {
-  // Navigation State
-  const [currentPage, setCurrentPage] = useState('home');
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Mapping location.pathname to active navigation indicator
+  const currentPage = location.pathname === '/' ? 'home' : location.pathname.substring(1);
+
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [selectedShowtime, setSelectedShowtime] = useState(null);
   const [createdBooking, setCreatedBooking] = useState(null);
@@ -165,7 +170,7 @@ function App() {
   const logout = () => {
     setToken('');
     setUser(null);
-    setCurrentPage('home');
+    navigate('/');
   };
 
   // Navigations
@@ -175,7 +180,7 @@ function App() {
     api.showtimes.list({ movie_id: movie.id })
       .then(data => {
         setShowtimes(data);
-        setCurrentPage('movie-detail');
+        navigate(`/movie/${movie.id}`);
       })
       .catch(err => console.error(err));
     // Fetch reviews for this movie
@@ -187,7 +192,7 @@ function App() {
   const navigateToSeatSelection = (showtime) => {
     if (!token) {
       setAuthError('You must be logged in to book tickets.');
-      setCurrentPage('login');
+      navigate('/login');
       return;
     }
     setSelectedShowtime(showtime);
@@ -199,7 +204,7 @@ function App() {
     api.showtimes.getSeats(showtime.id)
       .then(data => {
         setSeats(data.seats);
-        setCurrentPage('seat-selection');
+        navigate('/seat-selection');
       })
       .catch(err => console.error(err));
   };
@@ -209,7 +214,7 @@ function App() {
       showAlert('Please select at least one seat.', 'Warning', 'error');
       return;
     }
-    setCurrentPage('checkout');
+    navigate('/checkout');
   };
 
   // Ticket booking execution
@@ -222,7 +227,7 @@ function App() {
       .then(res => {
         setCreatedBooking(res.booking);
         loadNotifications(); // Reload notifications to get seat hold alert
-        setCurrentPage('payment-gateway');
+        navigate('/payment-gateway');
       })
       .catch(err => showAlert(err.message, 'Booking Error', 'error'));
   };
@@ -233,7 +238,7 @@ function App() {
       .then(res => {
         showAlert(res.message + ' ' + (res.ticketMessage || ''), 'Payment Confirmed', 'success');
         loadNotifications(); // Reload notifications to get payment success alert
-        setCurrentPage('history');
+        navigate('/history');
       })
       .catch(err => showAlert(err.message, 'Payment Error', 'error'));
   };
@@ -243,7 +248,7 @@ function App() {
       .then(res => {
         showAlert(res.message, 'Booking Cancelled', 'success');
         loadNotifications(); // Reload notifications to get cancellation alert
-        setCurrentPage('home');
+        navigate('/');
       })
       .catch(err => showAlert(err.message, 'Cancellation Error', 'error'));
   };
@@ -329,7 +334,7 @@ function App() {
     api.auth.forgotPassword(authEmail)
       .then(res => {
         setAuthSuccess(res.message);
-        setCurrentPage('verify-otp');
+        navigate('/verify-otp');
       })
       .catch(err => setAuthError(err.message));
   };
@@ -342,7 +347,7 @@ function App() {
     api.auth.verifyOtp(authEmail, otpCode)
       .then(res => {
         setAuthSuccess(res.message);
-        setCurrentPage('reset-password');
+        navigate('/reset-password');
       })
       .catch(err => setAuthError(err.message));
   };
@@ -355,7 +360,7 @@ function App() {
     api.auth.resetPassword(authEmail, authPassword, authConfirmPass)
       .then(res => {
         setAuthSuccess(res.message + ' Please login.');
-        setCurrentPage('login');
+        navigate('/login');
       })
       .catch(err => setAuthError(err.message));
   };
@@ -367,7 +372,7 @@ function App() {
     api.auth.register(authFullName, authEmail, authPassword, authPhone)
       .then(res => {
         setToken(res.token);
-        setCurrentPage('home');
+        navigate('/');
       })
       .catch(err => setAuthError(err.message));
   };
@@ -381,12 +386,12 @@ function App() {
         setToken(res.token);
         // Redirect according to roles
         if (res.user.role === 'CUSTOMER') {
-          setCurrentPage('home');
+          navigate('/');
         } else if (res.user.role === 'STAFF') {
-          setCurrentPage('staff-panel');
+          navigate('/staff-panel');
         } else {
           loadManagerReports();
-          setCurrentPage('manager-panel');
+          navigate('/manager-panel');
         }
       })
       .catch(err => setAuthError(err.message));
@@ -518,15 +523,15 @@ function App() {
       {/* Top Navbar */}
       <nav className="glass" style={{ padding: '1rem 2rem', position: 'sticky', top: 0, zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-          <h1 onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer', fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '2px' }}>
+          <h1 onClick={() => navigate('/')} style={{ cursor: 'pointer', fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '2px' }}>
             ✨ GOLDEN SCREEN
           </h1>
           <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
-            <span onClick={() => setCurrentPage('home')} style={{ cursor: 'pointer', fontWeight: 500, color: currentPage === 'home' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>
+            <span onClick={() => navigate('/')} style={{ cursor: 'pointer', fontWeight: 500, color: currentPage === 'home' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>
               Movies 
             </span>
             {user && (
-              <span onClick={() => setCurrentPage('favorites')} style={{ cursor: 'pointer', fontWeight: 500, color: currentPage === 'favorites' ? 'var(--color-primary)' : 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <span onClick={() => navigate('/favorites')} style={{ cursor: 'pointer', fontWeight: 500, color: currentPage === 'favorites' ? 'var(--color-primary)' : 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 Favorites
                 {Array.isArray(favorites) && favorites.length > 0 && (
                   <span style={{
@@ -545,20 +550,20 @@ function App() {
             )}
             {user && user.role === 'CUSTOMER' && (
               <span onClick={() => {
-                setCurrentPage('history');
+                navigate('/history');
               }} style={{ cursor: 'pointer', fontWeight: 500, color: currentPage === 'history' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>
                 My Bookings
               </span>
             )}
             {user && user.role === 'STAFF' && (
-              <span onClick={() => setCurrentPage('staff-panel')} style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <span onClick={() => navigate('/staff-panel')} style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--color-primary)' }}>
                 Staff POS Desk
               </span>
             )}
             {user && (user.role === 'MANAGER' || user.role === 'ADMIN') && (
               <span onClick={() => {
                 loadManagerReports();
-                setCurrentPage('manager-panel');
+                navigate('/manager-panel');
               }} style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--color-primary)' }}>
                 Management Center
               </span>
@@ -656,7 +661,7 @@ function App() {
           ) : (
             <button onClick={() => {
               setAuthError('');
-              setCurrentPage('login');
+              navigate('/login');
             }} className="btn btn-primary" style={{ padding: '0.5rem 1.25rem' }}>
               Log In
             </button>

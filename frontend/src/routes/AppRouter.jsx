@@ -1,4 +1,5 @@
 import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from '../pages/Home';
 import MovieDetail from '../pages/MovieDetail';
 import SeatSelection from '../pages/SeatSelection';
@@ -14,40 +15,24 @@ import StaffPanel from '../pages/StaffPanel';
 import ManagerPanel from '../pages/ManagerPanel';
 import Favorites from '../pages/Favorites';
 
-export default function AppRouter({
-  currentPage,
-  ...pageProps
-}) {
-  switch (currentPage) {
-    case 'home':
-      return <Home {...pageProps} />;
-    case 'movie-detail':
-      return <MovieDetail {...pageProps} />;
-    case 'seat-selection':
-      return <SeatSelection {...pageProps} />;
-    case 'checkout':
-      return <Checkout {...pageProps} />;
-    case 'payment-gateway':
-      return <PaymentGateway navigateToSeatSelection={pageProps.navigateToSeatSelection} {...pageProps} />;
-    case 'login':
-      return <Login {...pageProps} />;
-    case 'register':
-      return <Register {...pageProps} />;
-    case 'forgot-password':
-      return <ForgotPassword {...pageProps} />;
-    case 'verify-otp':
-      return <VerifyOtp {...pageProps} />;
-    case 'reset-password':
-      return <ResetPassword {...pageProps} />;
-    case 'history':
-      return <BookingHistory {...pageProps} />;
-    case 'favorites':
-      return <Favorites {...pageProps} />;
-    case 'staff-panel':
-      return <StaffPanel {...pageProps} />;
-    case 'manager-panel':
-      return <ManagerPanel {...pageProps} />;
-    default:
-      return <Home {...pageProps} />;
-  }
+export default function AppRouter(props) {
+  return (
+    <Routes>
+      <Route path="/" element={<Home {...props} />} />
+      <Route path="/movie/:id" element={<MovieDetail {...props} />} />
+      <Route path="/seat-selection" element={<SeatSelection {...props} />} />
+      <Route path="/checkout" element={<Checkout {...props} />} />
+      <Route path="/payment-gateway" element={<PaymentGateway navigateToSeatSelection={props.navigateToSeatSelection} {...props} />} />
+      <Route path="/login" element={<Login {...props} />} />
+      <Route path="/register" element={<Register {...props} />} />
+      <Route path="/forgot-password" element={<ForgotPassword {...props} />} />
+      <Route path="/verify-otp" element={<VerifyOtp {...props} />} />
+      <Route path="/reset-password" element={<ResetPassword {...props} />} />
+      <Route path="/history" element={<BookingHistory {...props} />} />
+      <Route path="/favorites" element={<Favorites {...props} />} />
+      <Route path="/staff-panel" element={<StaffPanel {...props} />} />
+      <Route path="/manager-panel" element={<ManagerPanel {...props} />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
