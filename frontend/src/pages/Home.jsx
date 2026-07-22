@@ -3,7 +3,7 @@ import FilmPerforation from '../components/FilmPerforation';
 import { Icons } from '../components/Icons';
 
 export default function Home({
-  movies,
+  movies = [],
   searchTerm,
   setSearchTerm,
   categoryFilter,
