@@ -27,7 +27,7 @@ export default function AppRouter({
     case 'checkout':
       return <Checkout {...pageProps} />;
     case 'payment-gateway':
-      return <PaymentGateway {...pageProps} />;
+      return <PaymentGateway navigateToSeatSelection={pageProps.navigateToSeatSelection} {...pageProps} />;
     case 'login':
       return <Login {...pageProps} />;
     case 'register':
