@@ -60,6 +60,24 @@ function App() {
   const [foodForm, setFoodForm] = useState({ name: '', type: 'FOOD', price: 50000, status: 'AVAILABLE', description: '' });
   const [allMovies, setAllMovies] = useState([]);
 
+  // Modal alert dialog states
+  const [modal, setModal] = useState({ show: false, title: '', message: '', type: 'info' }); // type: 'info' | 'success' | 'error' | 'confirm'
+  const [confirmCallback, setConfirmCallback] = useState(null);
+
+  const showAlert = (message, title = 'Notification', type = 'info') => {
+    setModal({ show: true, title, message, type });
+  };
+
+  const showConfirm = (message, onConfirm, title = 'Confirm Action') => {
+    setModal({ show: true, title, message, type: 'confirm' });
+    setConfirmCallback(() => onConfirm);
+  };
+
+  const closeModal = () => {
+    setModal({ show: false, title: '', message: '', type: 'info' });
+    setConfirmCallback(null);
+  };
+
   // New states for extended modules
   const [favorites, setFavorites] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -185,7 +203,7 @@ function App() {
 
   const navigateToCheckout = () => {
     if (selectedSeats.length === 0) {
-      alert('Please select at least one seat.');
+      showAlert('Please select at least one seat.', 'Warning', 'error');
       return;
     }
     setCurrentPage('checkout');
@@ -203,45 +221,45 @@ function App() {
         loadNotifications(); // Reload notifications to get seat hold alert
         setCurrentPage('payment-gateway');
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Booking Error', 'error'));
   };
 
   // Payment execution
   const processPayment = (method) => {
     api.payments.create({ booking_id: createdBooking.id, method })
       .then(res => {
-        alert(res.message + ' ' + (res.ticketMessage || ''));
+        showAlert(res.message + ' ' + (res.ticketMessage || ''), 'Payment Confirmed', 'success');
         loadNotifications(); // Reload notifications to get payment success alert
         setCurrentPage('history');
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Payment Error', 'error'));
   };
 
   const handleCancelBooking = (bookingId) => {
     api.bookings.cancel(bookingId)
       .then(res => {
-        alert(res.message);
+        showAlert(res.message, 'Booking Cancelled', 'success');
         loadNotifications(); // Reload notifications to get cancellation alert
         setCurrentPage('home');
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Cancellation Error', 'error'));
   };
 
   // Favorites toggle
   const toggleFavorite = (movieId) => {
     if (!token) {
-      alert('You must be logged in to favorite movies.');
+      showAlert('You must be logged in to favorite movies.', 'Auth Error', 'error');
       return;
     }
     const isFav = favorites.some(m => m.id === movieId);
     if (isFav) {
       api.favorites.remove(movieId)
         .then(() => loadFavorites())
-        .catch(err => alert(err.message));
+        .catch(err => showAlert(err.message, 'Error', 'error'));
     } else {
       api.favorites.add(movieId)
         .then(() => loadFavorites())
-        .catch(err => alert(err.message));
+        .catch(err => showAlert(err.message, 'Error', 'error'));
     }
   };
 
@@ -249,7 +267,7 @@ function App() {
   const handlePostReview = (e) => {
     e.preventDefault();
     if (!token) {
-      alert('You must be logged in to submit a review.');
+      showAlert('You must be logged in to submit a review.', 'Auth Error', 'error');
       return;
     }
     api.reviews.create({
@@ -258,33 +276,33 @@ function App() {
       comment: reviewComment
     })
       .then(() => {
-        alert('Review submitted successfully.');
+        showAlert('Review submitted successfully.', 'Success', 'success');
         setReviewComment('');
         // Reload reviews
         api.reviews.listByMovie(selectedMovie.id)
           .then(data => setMovieReviews(data))
           .catch(err => console.error(err));
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Review Error', 'error'));
   };
 
   // User Management
   const handleUpdateUserRole = (userId, newRole) => {
     api.users.updateRole(userId, newRole)
       .then(res => {
-        alert(res.message);
+        showAlert(res.message, 'Role Updated', 'success');
         loadUsers();
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Error', 'error'));
   };
 
   const handleUpdateUserStatus = (userId, newStatus) => {
     api.users.updateStatus(userId, newStatus)
       .then(res => {
-        alert(res.message);
+        showAlert(res.message, 'Status Updated', 'success');
         loadUsers();
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Error', 'error'));
   };
 
   // Notification management
@@ -401,17 +419,17 @@ function App() {
       .map(id => ({ food_id: parseInt(id), quantity: posCart[id] }));
 
     if (items.length === 0) {
-      alert('Please add concessions to cart');
+      showAlert('Please add concessions to cart', 'Cart Empty', 'error');
       return;
     }
 
     api.food.createCounterSale(items, posCustomerEmail || null)
       .then(res => {
-        alert(res.message);
+        showAlert(res.message, 'Sale Successful', 'success');
         setPosCart({});
         setPosCustomerEmail('');
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Sale Error', 'error'));
   };
 
   // CRUD Movie Operations
@@ -419,34 +437,34 @@ function App() {
     e.preventDefault();
     api.movies.create(movieForm)
       .then(() => {
-        alert('Movie created successfully');
+        showAlert('Movie created successfully', 'Success', 'success');
         loadMovies();
         loadAllMovies();
         setMovieForm({ title: '', categories: '', duration: 120, release_date: '', description: '', poster_url: '', age_rating: 'P', status: 'COMING_SOON' });
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Error', 'error'));
   };
 
   const handleDeleteMovie = (id) => {
-    if (confirm('Are you sure you want to delete this movie?')) {
+    showConfirm('Are you sure you want to delete this movie?', () => {
       api.movies.delete(id)
         .then(res => {
-          alert(res.message);
+          showAlert(res.message, 'Movie Deleted', 'success');
           loadMovies();
           loadAllMovies();
         })
-        .catch(err => alert(err.message));
-    }
+        .catch(err => showAlert(err.message, 'Error', 'error'));
+    });
   };
 
   const handleUpdateMovieStatus = (movieId, newStatus) => {
     api.movies.update(movieId, { status: newStatus })
       .then(() => {
-        alert('Movie status updated successfully');
+        showAlert('Movie status updated successfully', 'Success', 'success');
         loadMovies();
         loadAllMovies();
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Error', 'error'));
   };
 
   // CRUD Showtime Operations
@@ -454,10 +472,10 @@ function App() {
     e.preventDefault();
     api.showtimes.create(showtimeForm)
       .then(() => {
-        alert('Showtime scheduled successfully');
+        showAlert('Showtime scheduled successfully', 'Success', 'success');
         loadMovies(); // refresh
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Error', 'error'));
   };
 
   // CRUD Concessions
@@ -465,31 +483,31 @@ function App() {
     e.preventDefault();
     api.food.createItem(foodForm)
       .then(() => {
-        alert('Concession item created');
+        showAlert('Concession item created', 'Success', 'success');
         loadFood();
         setFoodForm({ name: '', type: 'FOOD', price: 50000, status: 'AVAILABLE', description: '' });
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Error', 'error'));
   };
 
   const handleDeleteFood = (id) => {
-    if (confirm('Are you sure you want to delete this concession item?')) {
+    showConfirm('Are you sure you want to delete this concession item?', () => {
       api.food.deleteItem(id)
         .then(res => {
-          alert(res.message || 'Concession item deleted');
+          showAlert(res.message || 'Concession item deleted', 'Success', 'success');
           loadFood();
         })
-        .catch(err => alert(err.message));
-    }
+        .catch(err => showAlert(err.message, 'Error', 'error'));
+    });
   };
 
   const handleUpdateFoodPrice = (id, newPrice) => {
     api.food.updateItem(id, { price: parseFloat(newPrice) })
       .then(() => {
-        alert('Price updated successfully');
+        showAlert('Price updated successfully', 'Success', 'success');
         loadFood();
       })
-      .catch(err => alert(err.message));
+      .catch(err => showAlert(err.message, 'Error', 'error'));
   };
 
   return (
@@ -790,6 +808,75 @@ function App() {
           &copy; {new Date().getFullYear()} Golden Screen Cinema. All rights reserved.
         </div>
       </footer>
+
+      {/* Global Alert & Confirm Modal Dialog overlay */}
+      {modal.show && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          backgroundColor: 'rgba(0, 0, 0, 0.75)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 9999,
+          padding: '1rem'
+        }}>
+          <div className="glass" style={{
+            maxWidth: '480px',
+            width: '100%',
+            borderRadius: '1.25rem',
+            padding: '2rem',
+            border: `1px solid ${modal.type === 'error' ? 'rgba(239,68,68,0.4)' : modal.type === 'success' ? 'rgba(16,185,129,0.4)' : 'rgba(245,158,11,0.3)'}`,
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+            textAlign: 'center'
+          }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>
+              {modal.type === 'success' ? '✅' : modal.type === 'error' ? '❌' : modal.type === 'confirm' ? '❓' : 'ℹ️'}
+            </div>
+            <h3 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '0.75rem', color: modal.type === 'error' ? '#ef4444' : modal.type === 'success' ? '#10b981' : 'var(--color-text)' }}>
+              {modal.title}
+            </h3>
+            <p style={{ color: 'var(--color-text-muted)', lineHeight: '1.6', marginBottom: '1.75rem', fontSize: '0.95rem' }}>
+              {modal.message}
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
+              {modal.type === 'confirm' ? (
+                <>
+                  <button 
+                    onClick={() => {
+                      if (confirmCallback) confirmCallback();
+                      closeModal();
+                    }}
+                    className="btn btn-primary"
+                    style={{ padding: '0.6rem 1.75rem', fontSize: '0.9rem', borderRadius: '10px' }}
+                  >
+                    Confirm
+                  </button>
+                  <button 
+                    onClick={closeModal}
+                    className="btn btn-secondary"
+                    style={{ padding: '0.6rem 1.75rem', fontSize: '0.9rem', borderRadius: '10px' }}
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <button 
+                  onClick={closeModal}
+                  className="btn btn-primary"
+                  style={{ padding: '0.6rem 2.2rem', fontSize: '0.9rem', borderRadius: '10px' }}
+                >
+                  OK
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
