@@ -1,16 +1,16 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate, Navigate } from 'react-router-dom';
 import { Icons } from '../components/Icons';
 import { formatVND } from '../utils/format';
 
 export default function MovieDetail({
   selectedMovie,
-  showtimes,
+  showtimes = [],
   user,
-  favorites,
+  favorites = [],
   toggleFavorite,
   navigateToSeatSelection,
-  movieReviews,
+  movieReviews = [],
   handlePostReview,
   reviewRating,
   setReviewRating,
@@ -18,7 +18,27 @@ export default function MovieDetail({
   setReviewComment
 }) {
   const navigate = useNavigate();
+  const [page, setPage] = useState(1);
+  const pageSize = 6;
+
+  if (!selectedMovie) {
+    return <Navigate to="/" replace />;
+  }
+
   const isFav = favorites.some(f => f.id === selectedMovie.id);
+
+  // Filter out past showtimes and full room showtimes
+  const activeShowtimes = showtimes.filter(st => {
+    const isPast = new Date(st.start_time) < new Date();
+    const isFull = st.is_full || (st.available_seats !== undefined && st.available_seats <= 0);
+    return !isPast && !isFull;
+  });
+
+  // Calculate pagination on active showtimes
+  const totalPages = Math.ceil(activeShowtimes.length / pageSize) || 1;
+  const safePage = Math.min(page, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginatedShowtimes = activeShowtimes.slice(startIndex, startIndex + pageSize);
 
   return (
     <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
@@ -79,35 +99,111 @@ export default function MovieDetail({
 
           {/* Showtimes Scheduler */}
           <div>
-            <h3 className="font-display" style={{ fontSize: '1.6rem', color: 'var(--color-text)', margin: '0 0 1rem 0' }}>Select Screening Showtime</h3>
-            {showtimes.length > 0 ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '1rem' }}>
-                {showtimes.map(st => (
-                  <div
-                    key={st.id}
-                    className="glass"
-                    style={{
-                      padding: '1.25rem',
-                      borderRadius: '10px',
-                      cursor: 'pointer',
-                      border: '1px solid var(--color-border)',
-                      transition: 'all 0.2s ease',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.25rem'
-                    }}
-                    onClick={() => navigateToSeatSelection(st)}
-                  >
-                    <div className="font-mono" style={{ fontWeight: 800, fontSize: '1.25rem', color: 'var(--color-primary)' }}>
-                      {new Date(st.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </div>
-                    <div style={{ fontSize: '13px', fontWeight: 600 }}>{st.Room?.room_name}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                      Format: {st.format_name} · Base: {formatVND(st.base_price)}
-                    </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
+              <h3 className="font-display" style={{ fontSize: '1.6rem', color: 'var(--color-text)', margin: 0 }}>Select Screening Showtime</h3>
+              {activeShowtimes.length > 0 && (
+                <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
+                  Showing {paginatedShowtimes.length} of {activeShowtimes.length} showtimes (Page {safePage}/{totalPages})
+                </div>
+              )}
+            </div>
+
+            {/* Showtime Cards List */}
+            {paginatedShowtimes.length > 0 ? (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '1rem' }}>
+                  {paginatedShowtimes.map(st => {
+                    const isPast = new Date(st.start_time) < new Date();
+                    return (
+                      <div
+                        key={st.id}
+                        className="glass"
+                        style={{
+                          padding: '1.25rem',
+                          borderRadius: '10px',
+                          cursor: isPast ? 'not-allowed' : 'pointer',
+                          border: isPast ? '1px dashed var(--color-border)' : '1px solid var(--color-border)',
+                          opacity: isPast ? 0.5 : 1,
+                          transition: 'all 0.2s ease',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.25rem',
+                          position: 'relative',
+                          background: isPast ? 'rgba(0,0,0,0.2)' : undefined
+                        }}
+                        onClick={() => {
+                          if (!isPast) {
+                            navigateToSeatSelection(st);
+                          }
+                        }}
+                      >
+                        <div className="font-mono" style={{ fontWeight: 800, fontSize: '1.25rem', color: isPast ? 'var(--color-text-muted)' : 'var(--color-primary)' }}>
+                          {new Date(st.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                        <div style={{ fontSize: '13px', fontWeight: 600 }}>{st.Room?.room_name}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                          Format: {st.format_name} · Base: {formatVND(st.base_price)}
+                        </div>
+                        {isPast && (
+                          <div style={{
+                            marginTop: '0.25rem',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            color: 'var(--color-error)',
+                            textTransform: 'uppercase'
+                          }}>
+                            Showtime Passed
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Pagination Bar */}
+                {totalPages > 1 && (
+                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', marginTop: '1.5rem' }}>
+                    <button
+                      disabled={safePage <= 1}
+                      onClick={() => setPage(p => Math.max(1, p - 1))}
+                      className="btn btn-secondary"
+                      style={{ padding: '0.4rem 0.8rem', fontSize: '12px', opacity: safePage <= 1 ? 0.4 : 1 }}
+                    >
+                      ← Prev
+                    </button>
+
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(pNum => (
+                      <button
+                        key={pNum}
+                        onClick={() => setPage(pNum)}
+                        className="btn"
+                        style={{
+                          width: '32px',
+                          height: '32px',
+                          padding: 0,
+                          borderRadius: '6px',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          background: pNum === safePage ? 'var(--color-primary)' : 'rgba(255,255,255,0.05)',
+                          color: pNum === safePage ? '#000' : 'var(--color-text)',
+                          border: `1px solid ${pNum === safePage ? 'var(--color-primary)' : 'var(--color-border)'}`
+                        }}
+                      >
+                        {pNum}
+                      </button>
+                    ))}
+
+                    <button
+                      disabled={safePage >= totalPages}
+                      onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                      className="btn btn-secondary"
+                      style={{ padding: '0.4rem 0.8rem', fontSize: '12px', opacity: safePage >= totalPages ? 0.4 : 1 }}
+                    >
+                      Next →
+                    </button>
                   </div>
-                ))}
-              </div>
+                )}
+              </>
             ) : (
               <div style={{ color: 'var(--color-text-muted)', fontStyle: 'italic', fontSize: '14px' }}>
                 No screening showtimes available currently.

@@ -50,9 +50,9 @@ class PaymentController {
                 order_amount: orderAmount,
                 currency: 'VND',
                 order_description: `Cinema Booking #${booking_id}`,
-                success_url: `${frontendBase}/my-bookings?payment=success&booking_id=${booking_id}`,
-                error_url: `${frontendBase}/my-bookings?payment=error&booking_id=${booking_id}`,
-                cancel_url: `${frontendBase}/my-bookings?payment=cancel&booking_id=${booking_id}`
+                success_url: `${frontendBase}/history?payment=success&booking_id=${booking_id}`,
+                error_url: `${frontendBase}/history?payment=error&booking_id=${booking_id}`,
+                cancel_url: `${frontendBase}/history?payment=cancel&booking_id=${booking_id}`
             });
 
             console.log(`[SePay CheckoutForm] Booking #${booking_id}`);

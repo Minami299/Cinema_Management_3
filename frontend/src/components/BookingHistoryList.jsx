@@ -1,15 +1,66 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { formatVND } from '../utils/format';
 
-export function BookingHistoryList({ onCancel }) {
+export function BookingHistoryList({ onCancel, showConfirm, showAlert, navigateToPaymentGateway }) {
   const [history, setHistory] = useState([]);
   const [selectedBooking, setSelectedBooking] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  useEffect(() => {
+  const loadHistory = () => {
     api.bookings.getMyBookings()
       .then(data => setHistory(data))
       .catch(err => console.error(err));
+  };
+
+  const handleCancelBooking = (bookingId) => {
+    const doCancel = () => {
+      api.bookings.cancel(bookingId)
+        .then(() => {
+          if (showAlert) showAlert('Cancelled', 'Booking has been cancelled.', 'info');
+          loadHistory();
+        })
+        .catch(err => {
+          if (showAlert) showAlert('Error', err.message, 'error');
+          console.error(err);
+        });
+    };
+
+    if (showConfirm) {
+      showConfirm('Cancel Booking', 'Are you sure you want to cancel this booking hold?', doCancel);
+    } else {
+      doCancel();
+    }
+  };
+
+  useEffect(() => {
+    const paymentStatus = searchParams.get('payment');
+    const bookingId = searchParams.get('booking_id');
+
+    if ((paymentStatus === 'cancel' || paymentStatus === 'error') && bookingId) {
+      api.bookings.cancel(bookingId)
+        .then(() => {
+          searchParams.delete('payment');
+          searchParams.delete('booking_id');
+          setSearchParams(searchParams, { replace: true });
+          loadHistory();
+        })
+        .catch(err => {
+          console.error('Auto-cancel booking error:', err);
+          searchParams.delete('payment');
+          searchParams.delete('booking_id');
+          setSearchParams(searchParams, { replace: true });
+          loadHistory();
+        });
+    } else {
+      if (paymentStatus) {
+        searchParams.delete('payment');
+        searchParams.delete('booking_id');
+        setSearchParams(searchParams, { replace: true });
+      }
+      loadHistory();
+    }
   }, []);
 
   return (
@@ -83,11 +134,26 @@ export function BookingHistoryList({ onCancel }) {
                 </span>
               )}
 
-              {/* Cancel Button */}
+              {/* Pay Now & Cancel Hold Buttons */}
               {b.status === 'PENDING' && (
-                <button onClick={() => onCancel(b.id)} className="btn btn-danger" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}>
-                  Cancel Hold
-                </button>
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
+                  {navigateToPaymentGateway && (
+                    <button
+                      onClick={() => navigateToPaymentGateway(b)}
+                      className="btn btn-primary"
+                      style={{ padding: '0.35rem 0.85rem', fontSize: '0.8rem', fontWeight: 700 }}
+                    >
+                      💳 Pay Now
+                    </button>
+                  )}
+                  <button
+                    onClick={() => handleCancelBooking(b.id)}
+                    className="btn btn-danger"
+                    style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+                  >
+                    Cancel Hold
+                  </button>
+                </div>
               )}
             </div>
           </div>

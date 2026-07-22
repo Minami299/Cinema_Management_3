@@ -140,21 +140,12 @@ export default function PaymentGateway({
           {/* Actions */}
           <div style={{ display: 'flex', gap: '1rem', marginTop: '1.25rem' }}>
             <button 
-              onClick={async () => {
-                try {
-                  // Release seat hold by canceling first
-                  await onCancel(bookingDetails.booking_id);
-                  // Redirect back to seat selection page
-                  navigate('/seat-selection');
-                } catch (err) {
-                  navigate('/seat-selection');
-                }
-              }} 
+              onClick={() => navigate('/seat-selection')} 
               className="btn btn-secondary" 
               style={{ flex: 1, padding: '0.85rem', borderRadius: '10px', fontWeight: 600 }}
-              title="Cancel current transaction and return to seat selection page"
+              title="Return to seat selection page"
             >
-              Return to Booking
+              Back to Seat Selection
             </button>
             <button 
               onClick={() => {

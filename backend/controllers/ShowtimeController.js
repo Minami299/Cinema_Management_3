@@ -3,7 +3,7 @@ const ShowtimeService = require('../services/ShowtimeService');
 class ShowtimeController {
     async getShowtimes(req, res, next) {
         try {
-            const showtimes = await ShowtimeService.getShowtimes(req.query);
+            const showtimes = await ShowtimeService.getShowtimes(req.query, req.user);
             res.json(showtimes);
         } catch (error) {
             next(error);

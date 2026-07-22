@@ -51,6 +51,9 @@ class BookingService {
             const showtime = await ShowtimeRepository.findById(resolvedShowtimeId);
             if (!showtime) throw new Error('Showtime not found');
             if (showtime.status === 'CANCELLED') throw new Error('This showtime has been cancelled.');
+            if (new Date(showtime.start_time) < new Date()) {
+                throw new Error('This showtime has already passed.');
+            }
 
             const seats = await SeatRepository.findByIds(resolvedSeatIds);
             const invalidSeats = seats.filter(s => s.room_id !== showtime.room_id);
@@ -86,7 +89,7 @@ class BookingService {
 
             const subtotal = ticketSubtotal + foodSubtotal;
             const total_price = subtotal;
-            const expired_at = new Date(Date.now() + 15 * 60 * 1000);
+            const expired_at = new Date(Date.now() + 5 * 60 * 1000);
 
             const booking = await BookingRepository.saveBooking({
                 user_id,

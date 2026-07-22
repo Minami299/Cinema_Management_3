@@ -1,4 +1,5 @@
 import React from 'react';
+import { Navigate } from 'react-router-dom';
 import { formatVND } from '../utils/format';
 
 export default function SeatSelection({
@@ -13,6 +14,9 @@ export default function SeatSelection({
   foodItems,
   navigateToCheckout
 }) {
+  if (!selectedMovie || !selectedShowtime) {
+    return <Navigate to="/" replace />;
+  }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       {/* Back button */}
@@ -21,7 +25,7 @@ export default function SeatSelection({
         className="btn btn-secondary"
         style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
       >
-        ← Back to Lịch Chiếu
+        ← Back to Movie
       </button>
 
       {/* Screen Title */}

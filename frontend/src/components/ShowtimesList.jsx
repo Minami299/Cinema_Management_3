@@ -6,6 +6,8 @@ export function ShowtimesList() {
   const [stList, setStList] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ base_price: '', price_surcharge: '', status: '' });
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const fetchShowtimes = () => {
     api.showtimes.list()
@@ -16,6 +18,11 @@ export function ShowtimesList() {
   useEffect(() => {
     fetchShowtimes();
   }, []);
+
+  const totalPages = Math.ceil(stList.length / pageSize) || 1;
+  const safePage = Math.min(page, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginatedList = stList.slice(startIndex, startIndex + pageSize);
 
   const handleEditClick = (st) => {
     setEditingId(st.id);
@@ -53,7 +60,12 @@ export function ShowtimesList() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {stList.map(st => (
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+        <span>Total Showtimes: {stList.length}</span>
+        <span>Page {safePage} of {totalPages}</span>
+      </div>
+
+      {paginatedList.map(st => (
         <div key={st.id} className="glass" style={{ padding: '1rem', borderRadius: '0.5rem', display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', flexWrap: 'wrap', gap: '1rem' }}>
           {editingId === st.id ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', width: '100%' }}>
@@ -107,6 +119,31 @@ export function ShowtimesList() {
           )}
         </div>
       ))}
+
+      {/* Manager Pagination Bar */}
+      {totalPages > 1 && (
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', marginTop: '1rem' }}>
+          <button
+            disabled={safePage <= 1}
+            onClick={() => setPage(p => Math.max(1, p - 1))}
+            className="btn btn-secondary"
+            style={{ padding: '0.3rem 0.7rem', fontSize: '0.8rem', opacity: safePage <= 1 ? 0.4 : 1 }}
+          >
+            ← Prev
+          </button>
+          <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+            Page {safePage} of {totalPages}
+          </span>
+          <button
+            disabled={safePage >= totalPages}
+            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+            className="btn btn-secondary"
+            style={{ padding: '0.3rem 0.7rem', fontSize: '0.8rem', opacity: safePage >= totalPages ? 0.4 : 1 }}
+          >
+            Next →
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -73,9 +73,23 @@ function App() {
     setModal({ show: true, title, message, type });
   };
 
-  const showConfirm = (message, onConfirm, title = 'Confirm Action') => {
+  const showConfirm = (titleOrMsg, msgOrCallback, callbackOrTitle) => {
+    let title = 'Confirm Action';
+    let message = '';
+    let cb = null;
+
+    if (typeof msgOrCallback === 'function') {
+      message = titleOrMsg;
+      cb = msgOrCallback;
+      if (typeof callbackOrTitle === 'string') title = callbackOrTitle;
+    } else {
+      title = titleOrMsg;
+      message = msgOrCallback;
+      cb = callbackOrTitle;
+    }
+
     setModal({ show: true, title, message, type: 'confirm' });
-    setConfirmCallback(() => onConfirm);
+    setConfirmCallback(() => cb);
   };
 
   const closeModal = () => {
@@ -190,6 +204,10 @@ function App() {
   };
 
   const navigateToSeatSelection = (showtime) => {
+    if (new Date(showtime.start_time) < new Date()) {
+      showAlert('Showtime Passed', 'Suất chiếu này đã qua giờ, không thể chọn đặt vé nữa.', 'error');
+      return;
+    }
     if (!token) {
       setAuthError('You must be logged in to book tickets.');
       navigate('/login');
@@ -230,6 +248,18 @@ function App() {
         navigate('/payment-gateway');
       })
       .catch(err => showAlert(err.message, 'Booking Error', 'error'));
+  };
+
+  const navigateToPaymentGateway = (booking) => {
+    const bookingDetails = {
+      booking_id: booking.booking_id || booking.id,
+      id: booking.booking_id || booking.id,
+      total_price: booking.total_price,
+      Showtime: booking.Showtime,
+      ...booking
+    };
+    setCreatedBooking(bookingDetails);
+    navigate('/payment-gateway');
   };
 
   // Payment execution
@@ -768,6 +798,7 @@ function App() {
           handleUpdateUserStatus={handleUpdateUserStatus}
           showAlert={showAlert}
           showConfirm={showConfirm}
+          navigateToPaymentGateway={navigateToPaymentGateway}
         />
       </main>
 

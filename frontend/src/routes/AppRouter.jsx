@@ -29,6 +29,7 @@ export default function AppRouter(props) {
       <Route path="/verify-otp" element={<VerifyOtp {...props} />} />
       <Route path="/reset-password" element={<ResetPassword {...props} />} />
       <Route path="/history" element={<BookingHistory {...props} />} />
+      <Route path="/my-bookings" element={<BookingHistory {...props} />} />
       <Route path="/favorites" element={<Favorites {...props} />} />
       <Route path="/staff-panel" element={<StaffPanel {...props} />} />
       <Route path="/manager-panel" element={<ManagerPanel {...props} />} />

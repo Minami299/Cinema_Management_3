@@ -7,14 +7,26 @@ const TicketDetailRepository = require('../repositories/TicketDetailRepository')
 const { Op } = require('sequelize');
 
 class ShowtimeService {
-    async getShowtimes({ movie_id, date, room_id }) {
-        const whereClause = {};
+    async getShowtimes({ movie_id, date, room_id, includePast, includeFull }, user) {
+        const whereClause = {
+            status: 'SCHEDULED'
+        };
 
         if (movie_id) {
             whereClause.movie_id = parseInt(movie_id);
         }
         if (room_id) {
             whereClause.room_id = parseInt(room_id);
+        }
+
+        const isClient = !user || user.role === 'CUSTOMER';
+        const now = new Date();
+
+        // For client / customer view, hide past showtimes by default unless includePast is explicitly requested
+        if (isClient && !includePast) {
+            whereClause.start_time = {
+                [Op.gte]: now
+            };
         }
 
         if (date) {
@@ -25,7 +37,51 @@ class ShowtimeService {
             };
         }
 
-        return await ShowtimeRepository.findAll(whereClause);
+        const showtimes = await ShowtimeRepository.findAll(whereClause);
+
+        // Calculate booked seats and capacity for each showtime (PAID or valid PENDING lock seats)
+        const showtimesWithSeatInfo = await Promise.all(showtimes.map(async (st) => {
+            const stObj = st.toJSON ? st.toJSON() : st;
+            
+            const bookings = await BookingRepository.findAll({
+                showtime_id: st.showtime_id,
+                status: { [Op.in]: ['PAID', 'PENDING'] }
+            });
+
+            const activeBookings = bookings.filter(b => {
+                if (b.status === 'PAID') return true;
+                return b.status === 'PENDING' && new Date(b.expired_at) > now;
+            });
+
+            let bookedCount = 0;
+            activeBookings.forEach(b => {
+                if (b.TicketDetails) {
+                    b.TicketDetails.forEach(t => {
+                        if (t.status === 'VALID' || t.status === 'USED') {
+                            bookedCount++;
+                        }
+                    });
+                }
+            });
+
+            const roomCapacity = st.Room?.capacity || 20;
+            const availableSeats = Math.max(0, roomCapacity - bookedCount);
+            const isFull = bookedCount >= roomCapacity;
+
+            return {
+                ...stObj,
+                booked_seats_count: bookedCount,
+                available_seats: availableSeats,
+                is_full: isFull
+            };
+        }));
+
+        // Filter out full rooms for client booking view unless includeFull is requested
+        if (isClient && !includeFull) {
+            return showtimesWithSeatInfo.filter(st => !st.is_full);
+        }
+
+        return showtimesWithSeatInfo;
     }
 
     async getShowtimeById(id) {
@@ -39,7 +95,7 @@ class ShowtimeService {
         if (!showtime) throw new Error('Showtime not found');
 
         const seats = await SeatRepository.findAllByRoomId(showtime.room_id);
-        
+
         // Find active bookings (PAID or PENDING & not expired)
         const now = new Date();
         const bookings = await BookingRepository.findAll({
@@ -55,22 +111,16 @@ class ShowtimeService {
             return b.status === 'PENDING' && new Date(b.expired_at) > now;
         });
 
-        const activeBookingIds = activeBookings.map(b => b.booking_id);
-
         let bookedSeatIds = [];
-        if (activeBookingIds.length > 0) {
-            // Find booked tickets
-            // We can just iterate activeBookings and collect TicketDetails seat_ids
-            activeBookings.forEach(b => {
-                if (b.TicketDetails) {
-                    b.TicketDetails.forEach(t => {
-                        if (t.status === 'VALID' || t.status === 'USED') {
-                            bookedSeatIds.push(t.seat_id);
-                        }
-                    });
-                }
-            });
-        }
+        activeBookings.forEach(b => {
+            if (b.TicketDetails) {
+                b.TicketDetails.forEach(t => {
+                    if (t.status === 'VALID' || t.status === 'USED') {
+                        bookedSeatIds.push(t.seat_id);
+                    }
+                });
+            }
+        });
 
         const seatLayout = seats.map(seat => {
             const isBooked = bookedSeatIds.includes(seat.seat_id);
@@ -162,7 +212,7 @@ class ShowtimeService {
         if (activeBookings.length > 0) {
             // Cancel instead
             const updated = await ShowtimeRepository.update(id, { status: 'CANCELLED' });
-            
+
             // Cancel pending bookings
             for (const b of activeBookings) {
                 if (b.status === 'PENDING') {

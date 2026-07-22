@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 
 export default function Checkout({
   selectedMovie,
@@ -14,6 +14,10 @@ export default function Checkout({
   executeBooking
 }) {
   const navigate = useNavigate();
+
+  if (!selectedMovie || !selectedShowtime) {
+    return <Navigate to="/" replace />;
+  }
   const totalAmount = selectedSeats.reduce((acc, id) => {
     const seat = seats.find(s => s.id === id);
     let multiplier = 1.0;
