@@ -180,6 +180,29 @@ class ShowtimeService {
         await ShowtimeRepository.delete(id);
         return { cancelled: false, message: 'Showtime deleted successfully' };
     }
+
+    // UML Class Diagram Helper Methods for Showtime Management
+
+    async validateMovie(movieId) {
+        const movie = await MovieRepository.findById(movieId);
+        return !!movie;
+    }
+
+    async validateRoom(roomId) {
+        const room = await RoomRepository.findById(roomId);
+        return !!room;
+    }
+
+    async hasBookings(showtimeId) {
+        const bookings = await BookingRepository.findAll({ showtime_id: showtimeId });
+        const activeBookings = bookings.filter(b => b.status === 'PENDING' || b.status === 'PAID');
+        return activeBookings.length > 0;
+    }
+
+    async checkScheduleConflict(roomId, startTime, endTime, excludeId = null) {
+        const conflicts = await ShowtimeRepository.findOverlapping(roomId, startTime, endTime, excludeId);
+        return conflicts.length > 0;
+    }
 }
 
 module.exports = new ShowtimeService();
