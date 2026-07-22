@@ -98,6 +98,66 @@ const seedDatabase = async () => {
                 status: 'SHOWING'
             },
             {
+                title: 'Crimson Horizon',
+                categories: 'Action, Sci-Fi, Thriller',
+                duration: 142,
+                release_date: '2026-07-15',
+                description: 'A salvage crew discovers a signal older than the stars - and someone, or something, is still answering it.',
+                poster_url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=300&auto=format&fit=crop',
+                banner_url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=800&auto=format&fit=crop',
+                trailer_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                language: 'English (Subbed)',
+                director: 'L. Marchetti',
+                cast: 'D. Okafor, R. Sato',
+                age_rating: 'T16',
+                status: 'SHOWING'
+            },
+            {
+                title: 'Midnight in Saigon',
+                categories: 'Drama, Romance',
+                duration: 118,
+                release_date: '2026-07-18',
+                description: 'Two strangers, one night train, and a city that keeps rewriting their plans for them.',
+                poster_url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=300&auto=format&fit=crop',
+                banner_url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=800&auto=format&fit=crop',
+                trailer_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                language: 'Vietnamese',
+                director: 'T. Minh Anh',
+                cast: 'H. Quoc Bao, P. Lan',
+                age_rating: 'P',
+                status: 'SHOWING'
+            },
+            {
+                title: 'The Last Cartographer',
+                categories: 'Fantasy, Adventure',
+                duration: 135,
+                release_date: '2026-07-20',
+                description: 'The final mapmaker of a sinking continent races to chart it before it disappears for good.',
+                poster_url: 'https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=300&auto=format&fit=crop',
+                banner_url: 'https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800&auto=format&fit=crop',
+                trailer_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                language: 'English (Subbed)',
+                director: 'A. Voss',
+                cast: 'M. Lindqvist, K. Osei',
+                age_rating: 'T13',
+                status: 'SHOWING'
+            },
+            {
+                title: 'Nine Lanterns',
+                categories: 'Fantasy, Drama',
+                duration: 132,
+                release_date: '2026-08-10',
+                description: 'Nine lanterns, nine wishes, and one village that forgot what it cost to ask the river for favors.',
+                poster_url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=300&auto=format&fit=crop',
+                banner_url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=800&auto=format&fit=crop',
+                trailer_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                language: 'Vietnamese',
+                director: 'D. Thu Ha',
+                cast: 'Steve Carell, Zoe Saldana',
+                age_rating: 'P',
+                status: 'COMING_SOON'
+            },
+            {
                 title: 'Avatar: The Way of Water',
                 categories: 'Action, Adventure, Sci-Fi',
                 duration: 192,
@@ -198,35 +258,40 @@ const seedDatabase = async () => {
         // 5. Create Showtimes
         const today = new Date();
         
-        // Showtime 1: Movie 1, Room 1 (IMAX), starts in 2 hours
-        const startTime1 = new Date(today.getTime() + 2 * 60 * 60 * 1000);
-        const endTime1 = new Date(startTime1.getTime() + (dbMovies[0].duration + 15) * 60 * 1000);
+        let timeOffsetHours = 2;
+        for (const movie of dbMovies) {
+            if (movie.status === 'SHOWING') {
+                // Schedule in Room 1 (IMAX)
+                const startTime1 = new Date(today.getTime() + timeOffsetHours * 60 * 60 * 1000);
+                const endTime1 = new Date(startTime1.getTime() + (movie.duration + 15) * 60 * 1000);
+                await Showtime.create({
+                    movie_id: movie.movie_id,
+                    room_id: room1.room_id,
+                    format_name: 'IMAX',
+                    price_surcharge: 2000.00,
+                    start_time: startTime1,
+                    end_time: endTime1,
+                    base_price: 2000.00,
+                    status: 'SCHEDULED'
+                });
 
-        // Showtime 2: Movie 2, Room 2 (2D), starts in 5 hours
-        const startTime2 = new Date(today.getTime() + 5 * 60 * 60 * 1000);
-        const endTime2 = new Date(startTime2.getTime() + (dbMovies[1].duration + 15) * 60 * 1000);
+                // Schedule in Room 2 (Standard 2D)
+                const startTime2 = new Date(today.getTime() + (timeOffsetHours + 3) * 60 * 60 * 1000);
+                const endTime2 = new Date(startTime2.getTime() + (movie.duration + 15) * 60 * 1000);
+                await Showtime.create({
+                    movie_id: movie.movie_id,
+                    room_id: room2.room_id,
+                    format_name: '2D',
+                    price_surcharge: 0.00,
+                    start_time: startTime2,
+                    end_time: endTime2,
+                    base_price: 2000.00,
+                    status: 'SCHEDULED'
+                });
 
-        await Showtime.create({
-            movie_id: dbMovies[0].movie_id,
-            room_id: room1.room_id,
-            format_name: 'IMAX',
-            price_surcharge: 50000.00,
-            start_time: startTime1,
-            end_time: endTime1,
-            base_price: 120000.00,
-            status: 'SCHEDULED'
-        });
-
-        await Showtime.create({
-            movie_id: dbMovies[1].movie_id,
-            room_id: room2.room_id,
-            format_name: '2D',
-            price_surcharge: 0.00,
-            start_time: startTime2,
-            end_time: endTime2,
-            base_price: 80000.00,
-            status: 'SCHEDULED'
-        });
+                timeOffsetHours += 4;
+            }
+        }
 
         console.log('Created Showtimes schedules.');
 
@@ -235,28 +300,28 @@ const seedDatabase = async () => {
             {
                 name: 'Single Popcorn',
                 type: 'FOOD',
-                price: 55000.00,
+                price: 2000.00,
                 status: 'AVAILABLE',
                 description: '1 Bag of sweet/salty popcorn (M)'
             },
             {
                 name: 'Soda Coke Drink',
                 type: 'DRINK',
-                price: 35000.00,
+                price: 2000.00,
                 status: 'AVAILABLE',
                 description: '1 Cup of Coca-Cola (L)'
             },
             {
                 name: 'Single Combo (1 Popcorn + 1 Coke)',
                 type: 'COMBO',
-                price: 80000.00,
+                price: 2000.00,
                 status: 'AVAILABLE',
                 description: '1 Popcorn bag (M) and 1 drink (L) cup'
             },
             {
                 name: 'Couple Combo (1 Popcorn Large + 2 Coke)',
                 type: 'COMBO',
-                price: 115000.00,
+                price: 2000.00,
                 status: 'AVAILABLE',
                 description: '1 Big popcorn bag (L) and 2 soft drinks (L)'
             }

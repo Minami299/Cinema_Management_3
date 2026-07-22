@@ -125,6 +125,159 @@ class BookingService {
         const result = await this.processBooking(bookingDetails);
         return result.booking;
     }
+
+    async getMyBookings(userId) {
+        return await BookingRepository.findAll({ user_id: userId });
+    }
+
+    async getBookingDetails(bookingId) {
+        const booking = await BookingRepository.findById(bookingId);
+        if (!booking) throw new Error('Booking not found');
+        return booking;
+    }
+
+    async cancelBooking(bookingId) {
+        const transaction = await sequelize.transaction();
+        try {
+            const booking = await BookingRepository.findById(bookingId);
+            if (!booking) throw new Error('Booking not found');
+
+            // Check showtime start time
+            const now = new Date();
+            const showtime = booking.Showtime;
+            if (showtime) {
+                const startTime = new Date(showtime.start_time);
+                if (now >= startTime) {
+                    throw new Error('Booking cannot be canceled after showtime starts.'); // MSG13
+                }
+            }
+
+            // Update booking status to CANCELLED
+            await BookingRepository.update(bookingId, { status: 'CANCELLED' }, transaction);
+
+            // Cancel/release tickets
+            if (booking.TicketDetails) {
+                for (const t of booking.TicketDetails) {
+                    await TicketDetailRepository.update(t.ticket_id, { status: 'REFUNDED' }, transaction);
+                }
+            }
+
+            // If there's an associated food order, cancel it too
+            const foodOrders = await FoodOrderRepository.findAll({ booking_id: bookingId });
+            for (const fo of foodOrders) {
+                await FoodOrderRepository.update(fo.order_id, { status: 'CANCELLED' }, transaction);
+            }
+
+            await transaction.commit();
+
+            try {
+                const NotificationService = require('./NotificationService');
+                await NotificationService.createNotification(
+                    booking.user_id,
+                    'Booking Cancelled',
+                    `Your booking for "${showtime?.Movie?.title || 'Movie'}" (Booking ID: #${bookingId}) has been cancelled successfully.`
+                );
+            } catch (err) {
+                console.error('Failed to create cancellation notification:', err.message);
+            }
+
+            return { message: 'Booking canceled successfully.' }; // MSG12
+        } catch (error) {
+            await transaction.rollback();
+            throw error;
+        }
+    }
+
+    async listAllBookings({ search, status }) {
+        const whereClause = {};
+        if (status) {
+            whereClause.status = status;
+        }
+
+        const bookings = await BookingRepository.findAll(whereClause);
+
+        if (search) {
+            const searchLower = search.toLowerCase();
+            return bookings.filter(b => {
+                const emailMatch = b.User?.email?.toLowerCase().includes(searchLower);
+                const nameMatch = b.User?.full_name?.toLowerCase().includes(searchLower);
+                const movieMatch = b.Showtime?.Movie?.title?.toLowerCase().includes(searchLower);
+                const idMatch = b.booking_id.toString() === search;
+                return emailMatch || nameMatch || movieMatch || idMatch;
+            });
+        }
+
+        return bookings;
+    }
+
+    async validateTicket({ ticket_id, qr_code }) {
+        const transaction = await sequelize.transaction();
+        try {
+            let ticket = null;
+
+            if (ticket_id) {
+                ticket = await TicketDetailRepository.findById(ticket_id);
+            } else if (qr_code) {
+                // Try finding by exact qr_code first
+                ticket = await TicketDetailRepository.findByQrCode(qr_code);
+
+                // If not found, check if it's numeric and matches ticket_id
+                if (!ticket && /^\d+$/.test(qr_code)) {
+                    ticket = await TicketDetailRepository.findById(parseInt(qr_code));
+                }
+
+                // If not found, try searching by TICKET_VALID_<booking_id>
+                if (!ticket) {
+                    const match = qr_code.match(/TICKET_VALID_(\d+)/i);
+                    if (match) {
+                        const bookingId = parseInt(match[1]);
+                        const booking = await BookingRepository.findById(bookingId);
+                        if (booking && booking.TicketDetails && booking.TicketDetails.length > 0) {
+                            ticket = await TicketDetailRepository.findById(booking.TicketDetails[0].ticket_id);
+                        }
+                    }
+                }
+            }
+
+
+            if (!ticket) {
+                throw new Error('Invalid ticket.'); // MSG17
+            }
+
+            if (ticket.Booking?.status !== 'PAID') {
+                throw new Error('Ticket is associated with an unpaid booking.');
+            }
+
+            if (ticket.status === 'USED') {
+                throw new Error('Ticket has already been used.'); // MSG18
+            }
+
+            if (ticket.status === 'REFUNDED') {
+                throw new Error('Ticket has been refunded/cancelled.');
+            }
+
+            // Update ticket status to USED
+            await TicketDetailRepository.update(ticket.ticket_id, { status: 'USED' }, transaction);
+            await transaction.commit();
+
+            return {
+                message: 'Ticket validated successfully.', // MSG19
+                ticket: {
+                    id: ticket.ticket_id,
+                    movie_title: ticket.Booking?.Showtime?.Movie?.title || 'Unknown Movie',
+                    start_time: ticket.Booking?.Showtime?.start_time || new Date(),
+                    room_name: ticket.Booking?.Showtime?.Room?.room_name || 'Unknown Room',
+                    customer_name: ticket.Booking?.User?.full_name || 'Anonymous',
+                    final_price: ticket.final_price,
+                    status: 'USED'
+                }
+            };
+        } catch (error) {
+            await transaction.rollback();
+            throw error;
+        }
+    }
 }
 
 module.exports = new BookingService();
+

@@ -1,24 +1,37 @@
 /* Custom Premium Dark Cinema Theme */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 :root {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
-  --color-bg: #0b0f19;
-  --color-surface: #151d30;
-  --color-surface-hover: #1e2942;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-primary: #f59e0b; /* Amber Gold */
-  --color-primary-hover: #d97706;
-  --color-accent: #ef4444; /* Premium Red */
-  --color-text: #f3f4f6;
-  --color-text-muted: #9ca3af;
-  --color-success: #10b981;
-  --color-error: #ef4444;
-  --color-vip: #a855f7; /* VIP Seat purple */
-  --color-couple: #ec4899; /* Couple Seat pink */
+  --color-bg: #0B0B10;
+  --color-surface: #15141C;
+  --color-surface-hover: #1D1B26;
+  --color-border: #2A2833;
+  --color-primary: #E8B84B; /* Amber Gold */
+  --color-primary-hover: #C59C3B;
+  --color-accent: #C1432E; /* Crimson Red */
+  --color-text: #F3EFE6; /* Cream */
+  --color-text-muted: #8B879A;
+  --color-success: #5CA37A;
+  --color-error: #C1432E;
+  --color-vip: #B98F2E;
+  --color-couple: #C1432E;
+}
+
+.font-display {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.font-body {
+  font-family: 'Inter', sans-serif;
 }
 
 * {

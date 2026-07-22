@@ -164,6 +164,14 @@ export const api = {
         create: (data) => request('/payments', {
             method: 'POST',
             body: JSON.stringify(data)
+        }),
+        createSepayCheckoutForm: (booking_id) => request('/payments/sepay-checkout-form', {
+            method: 'POST',
+            body: JSON.stringify({ booking_id })
+        }),
+        cancelSepayOrder: (booking_id) => request('/payments/sepay-cancel-order', {
+            method: 'POST',
+            body: JSON.stringify({ booking_id })
         })
     },
     reports: {

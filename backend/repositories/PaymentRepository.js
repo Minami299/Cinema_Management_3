@@ -14,6 +14,12 @@ class PaymentRepository {
         });
     }
 
+    async findByTransactionId(transactionId) {
+        return await Payment.findOne({
+            where: { transaction_id: transactionId }
+        });
+    }
+
     async update(id, updateData, transaction) {
         const payment = await Payment.findByPk(id);
         if (!payment) return null;

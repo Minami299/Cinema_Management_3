@@ -30,6 +30,25 @@ class TicketDetailRepository {
         });
     }
 
+    async findById(id) {
+        const User = require('../models/User');
+        return await TicketDetail.findByPk(id, {
+            include: [
+                { model: Seat },
+                {
+                    model: Booking,
+                    include: [
+                        User,
+                        {
+                            model: Showtime,
+                            include: [Movie, Room]
+                        }
+                    ]
+                }
+            ]
+        });
+    }
+
     async update(id, updateData, transaction) {
         const ticket = await TicketDetail.findByPk(id);
         if (!ticket) return null;

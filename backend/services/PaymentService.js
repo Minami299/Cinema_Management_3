@@ -5,7 +5,7 @@ const TicketDetailRepository = require('../repositories/TicketDetailRepository')
 const { sequelize } = require('../config/db');
 
 class PaymentService {
-    async makePayment({ booking_id, order_id, method }) {
+    async makePayment({ booking_id, order_id, method, transaction_id: custom_transaction_id }) {
         const transaction = await sequelize.transaction();
         try {
             if (!method) {
@@ -59,7 +59,7 @@ class PaymentService {
                 throw new Error('Provide booking_id or order_id to execute payment');
             }
 
-            const transaction_id = `TXN-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+            const transaction_id = custom_transaction_id || `TXN-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
             const payment = await PaymentRepository.create({
                 booking_id: booking_id || null,
                 order_id: order_id || null,

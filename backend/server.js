@@ -5,13 +5,18 @@ require('dotenv').config();
 
 const { connectDB, sequelize } = require('./config/db');
 const errorHandler = require('./middlewares/error');
+const PaymentController = require('./controllers/PaymentController');
 
 // Initialize app
 const app = express();
 
 // Middlewares
 app.use(cors());
-app.use(express.json());
+app.use(express.json({
+    verify: (req, res, buf) => {
+        req.rawBody = buf;
+    }
+}));
 app.use(morgan('dev'));
 
 // Connect and Sync Database
@@ -39,6 +44,12 @@ app.use('/api/favorites', require('./routes/favorites'));
 app.use('/api/reviews', require('./routes/reviews'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/cinemas', require('./routes/cinemaRoutes'));
+
+// SePay webhook alias — matches URL registered on SePay Dashboard
+app.get('/api/payment/sepay/webhook', (req, res) => {
+    res.json({ message: 'SePay Webhook Endpoint is Active (Ready for POST requests from SePay)' });
+});
+app.post('/api/payment/sepay/webhook', PaymentController.sepayWebhook);
 
 
 // Global error handler

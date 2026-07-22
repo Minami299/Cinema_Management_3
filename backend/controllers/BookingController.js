@@ -57,6 +57,58 @@ class BookingController {
             res.status(400).json({ error: error.message });
         }
     }
+
+    async getMyBookings(req, res, next) {
+        try {
+            const userId = req.user ? (req.user.user_id || req.user.id) : null;
+            if (!userId) throw new Error('User not authenticated.');
+            const bookings = await BookingService.getMyBookings(userId);
+            res.json(bookings);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async getBookingDetails(req, res, next) {
+        try {
+            const bookingId = req.params.id;
+            const booking = await BookingService.getBookingDetails(bookingId);
+            res.json(booking);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async cancelBooking(req, res, next) {
+        try {
+            const bookingId = req.params.id;
+            const result = await BookingService.cancelBooking(bookingId);
+            res.json(result);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async listAllBookings(req, res, next) {
+        try {
+            const { search, status } = req.query;
+            const bookings = await BookingService.listAllBookings({ search, status });
+            res.json(bookings);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+
+    async validateTicket(req, res, next) {
+        try {
+            const { ticket_id, qr_code } = req.body;
+            const result = await BookingService.validateTicket({ ticket_id, qr_code });
+            res.json(result);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+    }
 }
 
 module.exports = new BookingController();
+
